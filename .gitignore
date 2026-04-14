@@ -1,0 +1,6 @@
+chroma_db/
+venv/
+__pycache__/
+*.pyc
+Downloads/gsearch_jobs.csv
+
