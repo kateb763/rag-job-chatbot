@@ -4,19 +4,21 @@ from langchain_community.vectorstores import Chroma
 from langchain_ollama import OllamaEmbeddings
 
 def load_documents():
+    # Load job descriptions from CSV, preserving key fields as metadata
     loader = CSVLoader(
         file_path="Downloads/gsearch_jobs.csv",
         content_columns=["description"],
         metadata_columns=["title", "company_name", "location", "salary"]
     )
     docs = loader.load()
-    return docs[:50]  # cap at 50 for cpu
+    return docs[:50]  # cap at 50 for local CPU performance
 
 
 def main():
     docs = load_documents()
     print(f"Loaded {len(docs)} job postings")
 
+    # Split on paragraph breaks first to preserve section coherence
     splitter = RecursiveCharacterTextSplitter(
         chunk_size=800,
         chunk_overlap=150,
@@ -24,6 +26,8 @@ def main():
     )
 
     chunks = splitter.split_documents(docs)
+
+    # Deduplicate chunks by content to avoid redundant embeddings
     chunks = list({chunk.page_content: chunk for chunk in chunks}.values())
     print(f"Created {len(chunks)} chunks after deduplication")
 

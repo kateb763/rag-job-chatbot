@@ -7,11 +7,11 @@ def get_retriever():
     try:
         embeddings = OllamaEmbeddings(model="nomic-embed-text")
         db = Chroma(persist_directory="./chroma_db", embedding_function=embeddings)
-        
-        # Check DB isn't empty
+
         if db._collection.count() == 0:
             raise ValueError("Chroma DB is empty. Run ingest.py first.")
-        
+
+        # Return top 5 most semantically similar chunks per query
         return db.as_retriever(search_kwargs={"k": 5})
     except ValueError as e:
         raise e
@@ -29,6 +29,8 @@ def ask_rag(query, retriever, history=[]):
         llm = Ollama(model="llama3.2")
 
         context = "\n\n".join([d.page_content for d in docs])
+
+        # Format prior turns so the model can handle follow-up questions
         history_text = "\n".join(
             [f"Q: {h['question']}\nA: {h['answer']}" for h in history]
         )
